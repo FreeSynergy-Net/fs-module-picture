@@ -1,0 +1,48 @@
+[package]
+name = "fs-picture-service"
+description = "The picture module as a service of FreeSynergy: one process per person, serving the form source of the module picture (list, open, create and change works, attach and take away their image)"
+version.workspace = true
+authors.workspace = true
+repository.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+
+[lib]
+name = "fs_picture_service"
+
+[[bin]]
+name = "fs-picture-service"
+path = "src/main.rs"
+
+[dependencies]
+fs-picture-module = { path = "../fs-picture-module", version = "0.0.1", registry = "freesynergy" }
+fs-picture-store = { path = "../fs-picture-store", version = "0.0.1", registry = "freesynergy" }
+# The contract of the module (renamed R-2: fs-interfaces -> fs-kernel-interfaces, fs-module -> fs-kernel-module).
+fs-kernel-interfaces = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-module = { version = "0.7.0", registry = "freesynergy" }
+# The door (`Guarded`), the owner-only rights and how every module service starts.
+fs-rpc = { version = "0.6.7", registry = "freesynergy" }
+fs-kernel-rights = { version = "0.6.0", registry = "freesynergy" }
+fs-kernel-service-shell = { version = "0.6.7", registry = "freesynergy" }
+# The owner is the person "me" of the module person, asked from its service and never made up.
+fs-person-service = { version = "0.7.0", registry = "freesynergy", default-features = false, features = ["client"] }
+fs-kernel-types = { version = "0.1.13", registry = "freesynergy", features = ["v7"] }
+fs-kernel-decision = { version = "0.7.0", registry = "freesynergy" }
+fs-objects = { version = "0.3", registry = "freesynergy" }
+# The released `Entry` of the storage contract (git dependency, `publish = false` upstream; same head as the module crate).
+fs-kernel-storage = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "41db408e804c9748067e6909256e42f0082677dd" }
+async-trait = "0.1"
+capnp = "0.27"
+capnp-rpc = "0.27"
+tokio = { version = "1", features = ["rt"] }
+
+[dev-dependencies]
+fs-picture-module = { path = "../fs-picture-module", version = "0.0.1", registry = "freesynergy", features = ["conformance"] }
+fs-objects = { version = "0.3", registry = "freesynergy", features = ["testing"] }
+tokio = { version = "1", features = ["rt", "net", "sync", "macros"] }
+tempfile = "3"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
