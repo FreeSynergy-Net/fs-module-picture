@@ -124,6 +124,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-license"
+version = "0.7.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=41db408e804c9748067e6909256e42f0082677dd#41db408e804c9748067e6909256e42f0082677dd"
+dependencies = [
+ "fs-kernel-decision",
+ "fs-kernel-registry",
+ "fs-types",
+ "spdx",
+]
+
+[[package]]
 name = "fs-kernel-registry"
 version = "0.7.0"
 source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=41db408e804c9748067e6909256e42f0082677dd#41db408e804c9748067e6909256e42f0082677dd"
@@ -171,6 +182,7 @@ version = "0.0.1"
 dependencies = [
  "async-trait",
  "fs-kernel-decision",
+ "fs-kernel-license",
  "fs-kernel-registry",
  "fs-kernel-storage",
  "fs-kernel-types",
@@ -707,6 +719,15 @@ name = "smallvec"
 version = "1.16.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
+
+[[package]]
+name = "spdx"
+version = "0.13.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "25ee68a0bcb4ca2153e4ddaafe134777134e46913edbb2707e139ab5225959f6"
+dependencies = [
+ "smallvec",
+]
 
 [[package]]
 name = "stable_deref_trait"

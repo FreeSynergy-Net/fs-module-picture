@@ -55,7 +55,7 @@ pub trait Pictures: Send + Sync {
         content: FileRef,
     ) -> Verdict<StoredPicture>;
 
-    /// Replaces the title, kind and licence statement of a work of the caller if it is still at `expect`; the image stays.
+    /// Replaces the title, kind and license statement of a work of the caller if it is still at `expect`; the image stays.
     async fn replace(
         &self,
         id: &PictureId,

@@ -1,0 +1,12 @@
+# Worte des Bildmoduls (Unicode MessageFormat 2). Ein Eintrag je Art, Lizenzangabe und Ablehnung des Crates.
+# Quelle der Wahrheit; `fs-release pack-texts` packt sie. en.mf2 muss genau dieselben Schluessel haben (ein Test prueft das).
+picture = Bild
+picture.photograph = Foto
+picture.painting = Gemaelde
+picture.license.none = Keine Lizenz angegeben
+picture-error-not-an-image = Die Datei ist kein Bild.
+picture-error-unknown-object = Dieses Bild oder diese Datei gibt es nicht.
+picture-error-stale-revision = Das Bild wurde inzwischen geaendert. Oeffne es neu.
+picture-error-bad-record = Dem gespeicherten Bild fehlt ein Feld oder es ist falsch.
+picture-error-too-many-images = Das Bild hat so viele Bilddateien, wie es haben darf.
+picture-error-duplicate-image = Das Bild hat schon eine Bilddatei.

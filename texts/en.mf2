@@ -1,0 +1,12 @@
+# Words of the picture module (Unicode MessageFormat 2). One entry per kind, license statement and refusal of the crate.
+# Source of truth; `fs-release pack-texts` packs it. de.mf2 must have exactly the same keys (a test checks it).
+picture = Picture
+picture.photograph = Photograph
+picture.painting = Painting
+picture.license.none = No license given
+picture-error-not-an-image = The file is not an image.
+picture-error-unknown-object = There is no such picture or file.
+picture-error-stale-revision = The picture was changed meanwhile. Open it again.
+picture-error-bad-record = The stored picture is missing a field or has a wrong one.
+picture-error-too-many-images = The picture holds as many images as it may.
+picture-error-duplicate-image = The picture has an image already.

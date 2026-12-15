@@ -7,7 +7,7 @@ use std::fmt::Debug;
 
 use fs_kernel_registry::{Keyed, Refused, Registry};
 use fs_kernel_types::contract_name::CheckedName;
-use fs_kernel_types::{DescriptionProblem, KindName, KindSheet};
+use fs_kernel_types::{DescriptionProblem, KindName, KindSheet, TypeDescription};
 
 use crate::{PictureCode, Refusal};
 
@@ -50,7 +50,11 @@ impl PictureKind for Photograph {
     }
 
     fn sheet(&self) -> Result<KindSheet, DescriptionProblem> {
-        todo!("PI-1b: the sheet of Photograph, extends CreativeWork, no own field")
+        sheet_of(
+            "Photograph",
+            "https://schema.org/Photograph",
+            "picture.photograph",
+        )
     }
 }
 
@@ -60,8 +64,18 @@ impl PictureKind for Painting {
     }
 
     fn sheet(&self) -> Result<KindSheet, DescriptionProblem> {
-        todo!("PI-1b: the sheet of Painting, extends CreativeWork, no own field")
+        sheet_of(
+            "Painting",
+            "https://schema.org/Painting",
+            "picture.painting",
+        )
     }
+}
+
+/// The sheet of a kind of work: no own field, the parent `CreativeWork` (title, description, language, license come from it).
+fn sheet_of(name: &str, standard: &str, label: &str) -> Result<KindSheet, DescriptionProblem> {
+    let own = TypeDescription::new(name, "picture", standard, label);
+    Ok(KindSheet::new(own)?.extends(KindName::creative_work()))
 }
 
 /// Pattern: Registry - the kinds of work by kind name; the composition root fills it. A stored record names its kind, this

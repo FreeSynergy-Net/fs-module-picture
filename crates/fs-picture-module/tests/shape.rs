@@ -7,6 +7,7 @@ use std::collections::HashMap;
 
 use async_trait::async_trait;
 use fs_kernel_decision::{ReasonCode, Why};
+use fs_kernel_license::LicenseName;
 use fs_kernel_registry::Keyed;
 use fs_kernel_storage::{Entry, EntryId, Kind};
 use fs_kernel_types::CheckedName;
@@ -16,8 +17,9 @@ use fs_kernel_types::{
     BasicValue, FileRef, MediaType, PersonArt, PersonRef, Reference, TypeProblem,
 };
 use fs_picture_module::{
-    ImageName, Licence, LicenceName, NamedLicence, NoLicenceGiven, NotFound, Painting, Photograph,
-    PictureCode, PictureId, PictureKind, PictureKinds, PictureName, Pictures, Refusal, StatByRef,
+    ImageName, LICENSE_TEXT_MAX, License, NamedLicense, NoLicenseGiven, NotFound, Painting,
+    Photograph, PictureCode, PictureId, PictureKind, PictureKinds, PictureName, Pictures, Refusal,
+    StatByRef,
 };
 
 fn thread_safe<T: ?Sized + Send + Sync>() {}
@@ -75,7 +77,7 @@ fn the_traits_are_object_safe_and_thread_safe() {
     thread_safe::<dyn Pictures>();
     thread_safe::<dyn StatByRef>();
     thread_safe::<dyn PictureKind>();
-    thread_safe::<dyn Licence>();
+    thread_safe::<dyn License>();
     let kinds: Vec<Box<dyn PictureKind>> = vec![Box::new(Photograph), Box::new(Painting)];
     let names: Vec<String> = kinds.iter().map(|k| k.name().to_string()).collect();
     assert_eq!(names, ["Photograph", "Painting"]);
@@ -94,8 +96,8 @@ fn names_keep_their_form() {
     assert!(ImageName::parse("picture.sunset-2026").is_ok());
     assert!(ImageName::parse("Sunset").is_err());
     assert!(PictureId::parse("not an id").is_err());
-    assert!(LicenceName::new("CC-BY-4.0").is_ok());
-    assert!(LicenceName::new("").is_err());
+    assert!(NamedLicense::parse("CC-BY-4.0").is_ok());
+    assert!(NamedLicense::parse("").is_err());
 }
 
 #[test]
@@ -107,10 +109,13 @@ fn an_image_name_converts_to_the_released_media_ref() {
 }
 
 #[test]
-fn a_missing_licence_is_no_licence_given_never_an_open_one() {
-    assert!(NoLicenceGiven.name().is_none());
-    let named = NamedLicence::new(LicenceName::new("CC-BY-4.0").unwrap());
+fn a_missing_license_is_no_license_given_never_an_open_one() {
+    assert!(NoLicenseGiven.name().is_none());
+    let named = NamedLicense::new(LicenseName::parse("CC-BY-4.0").unwrap());
     assert_eq!(named.name().unwrap().as_str(), "CC-BY-4.0");
+    // Not an SPDX expression, and too long: refused at the edge.
+    assert!(NamedLicense::parse("CC-BY OR").is_err());
+    assert!(NamedLicense::parse(&"A".repeat(LICENSE_TEXT_MAX + 1)).is_err());
 }
 
 #[test]

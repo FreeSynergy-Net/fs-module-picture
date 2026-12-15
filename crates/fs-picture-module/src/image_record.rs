@@ -3,10 +3,30 @@
 //! Pattern: Value Object (a record of the kit `ImageObject`) - every fact of it comes from the stored file, through the port;
 //! no caller types a size, a width or a media type.
 
-use fs_kernel_storage::Entry;
-use fs_kernel_types::{Measure, MediaTypeName, Reference};
+use fs_kernel_decision::Ruling;
+use fs_kernel_storage::{Entry, Kind};
+use fs_kernel_types::kit::{MEDIA_KITS, MediaKit};
+use fs_kernel_types::{BasicValue, Decimal, Measure, MediaTypeName, Reference, UnitRef};
 
-use crate::{ImageName, Verdict};
+use crate::{ImageName, PictureCode, Refusal, Verdict};
+
+/// The released media kit of `ImageObject` (the one that admits `image/*`), found by its kit name.
+///
+/// # Panics
+/// Never: the released set of media kits holds `image_object`.
+fn image_kit() -> &'static MediaKit {
+    MEDIA_KITS
+        .iter()
+        .find(|media| media.kit().name == "image_object")
+        .expect("the released media kits hold `image_object`")
+}
+
+/// A size in bytes as a `Measure` in the unit `By` (UCUM). A size no exact decimal holds is a bad record, never a guess.
+fn size_in_bytes(size: u64) -> Result<Measure, Refusal> {
+    let bytes = i64::try_from(size).map_err(|_| Refusal::new(PictureCode::BadRecord))?;
+    let unit = UnitRef::ucum("By").expect("`By` is a valid UCUM code");
+    Ok(Measure::new(Decimal::from_i64(bytes), unit))
+}
 
 /// Pattern: Value Object - an `ImageObject` as this module keeps it: its name, the `content` reference to the storage object
 /// (the one that holds the bytes), `encodingFormat` (an `image/*` media type), `contentSize` in bytes and, where a format
@@ -28,8 +48,31 @@ impl ImageRecord {
     ///
     /// Tell, don't ask: the answer is yes (with the record), or no with `not-an-image` (no media type, or another family).
     pub fn from_entry(name: ImageName, entry: &Entry) -> Verdict<Self> {
-        let _ = (name, entry);
-        todo!("PI-1b: media type through MediaKit::admits, size as a Measure in By")
+        let refused = || Ruling::No(Refusal::new(PictureCode::NotAnImage));
+        if entry.kind != Kind::File {
+            return refused();
+        }
+        let (Some(file), Some(media_type)) = (&entry.file_ref, &entry.media_type) else {
+            return refused();
+        };
+        let Ok(encoding_format) = MediaTypeName::parse(&media_type.0) else {
+            return refused();
+        };
+        if image_kit().admits(&encoding_format).is_err() {
+            return refused();
+        }
+        let content_size = match entry.size.map(size_in_bytes).transpose() {
+            Ok(size) => size,
+            Err(refusal) => return Ruling::No(refusal),
+        };
+        Ruling::Yes(Self {
+            name,
+            content: file.iri.clone(),
+            encoding_format,
+            content_size,
+            width: None,
+            height: None,
+        })
     }
 
     /// The name of the record.

@@ -21,6 +21,8 @@ fs-kernel-decision = { version = "0.7.0", registry = "freesynergy" }
 fs-kernel-registry = { version = "0.7.0", registry = "freesynergy" }
 # The storage contract: its `Entry` carries the facts of a stored file. Git dependency (the crate is `publish = false`
 # upstream, card at fs-kernel-interfaces); the same interfaces head as the patch block.
+# The license standard: the one `LicenseName` (an SPDX expression). Git dependency (`publish = false` upstream), same head.
+fs-kernel-license = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "41db408e804c9748067e6909256e42f0082677dd" }
 fs-kernel-storage = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "41db408e804c9748067e6909256e42f0082677dd" }
 async-trait = "0.1"
 
@@ -30,6 +32,10 @@ pedantic = { level = "warn", priority = -1 }
 [features]
 # The rows every picture store must pass (`kit::run`). Test equipment, never in `default`.
 conformance = []
+
+[[test]]
+name = "kit"
+required-features = ["conformance"]
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt", "macros"] }

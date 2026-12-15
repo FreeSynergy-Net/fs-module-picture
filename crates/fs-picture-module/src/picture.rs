@@ -1,44 +1,48 @@
 //! A work.
 //!
-//! Pattern: Aggregate - a work owns its kind, its title, its licence statement and the NAME of its image record; it keeps
+//! Pattern: Aggregate - a work owns its kind, its title, its license statement and the NAME of its image record; it keeps
 //! them valid and tells what is wrong. It never holds bytes or a path (R2).
 
 use std::sync::Arc;
 
 use fs_kernel_types::variants::{Depiction, DuplicateMedium, Medium, ObjectName};
 
-use crate::{ImageName, Licence, NoLicenceGiven, PictureKind, PictureName, Verdict};
+use fs_kernel_decision::Ruling;
+
+use crate::{
+    ImageName, License, NoLicenseGiven, PictureCode, PictureKind, PictureName, Refusal, Verdict,
+};
 
 /// The medium of the images of a work in slice 1.
 const PICTURE_2D: &str = "picture-2d";
 
-/// Pattern: Aggregate - a `Photograph` or a `Painting` (a kind OBJECT, not an enum): title, licence statement and, once
+/// Pattern: Aggregate - a `Photograph` or a `Painting` (a kind OBJECT, not an enum): title, license statement and, once
 /// attached, the name of its one `picture-2d` image record. Slice 1 holds at most one image per medium.
 #[derive(Clone, Debug)]
 pub struct Picture {
     kind: Arc<dyn PictureKind>,
     name: PictureName,
-    licence: Arc<dyn Licence>,
+    license: Arc<dyn License>,
     image: Option<ImageName>,
 }
 
 impl Picture {
-    /// A work of `kind` without an image. The licence statement is `NoLicenceGiven` until the caller gives one: there is
-    /// never a default open licence.
+    /// A work of `kind` without an image. The license statement is `NoLicenseGiven` until the caller gives one: there is
+    /// never a default open license.
     #[must_use]
     pub fn new(kind: Arc<dyn PictureKind>, name: PictureName) -> Self {
         Self {
             kind,
             name,
-            licence: Arc::new(NoLicenceGiven),
+            license: Arc::new(NoLicenseGiven),
             image: None,
         }
     }
 
-    /// The same work under the licence statement `licence`.
+    /// The same work under the license statement `license`.
     #[must_use]
-    pub fn licensed(mut self, licence: Arc<dyn Licence>) -> Self {
-        self.licence = licence;
+    pub fn licensed(mut self, license: Arc<dyn License>) -> Self {
+        self.license = license;
         self
     }
 
@@ -47,13 +51,13 @@ impl Picture {
     pub fn kept(
         kind: Arc<dyn PictureKind>,
         name: PictureName,
-        licence: Arc<dyn Licence>,
+        license: Arc<dyn License>,
         image: Option<ImageName>,
     ) -> Self {
         Self {
             kind,
             name,
-            licence,
+            license,
             image,
         }
     }
@@ -70,10 +74,10 @@ impl Picture {
         &self.name
     }
 
-    /// The licence statement (`NoLicenceGiven` when none was given).
+    /// The license statement (`NoLicenseGiven` when none was given).
     #[must_use]
-    pub fn licence(&self) -> &dyn Licence {
-        &*self.licence
+    pub fn license(&self) -> &dyn License {
+        &*self.license
     }
 
     /// The name of the image record, if one is attached.
@@ -93,8 +97,11 @@ impl Picture {
 
     /// Tells the work that `image` is its image. The work answers: yes, or no (`duplicate-image` when it has one already).
     pub fn attach(&mut self, image: ImageName) -> Verdict {
-        let _ = image;
-        todo!("PI-1b: one image per medium; a second is refused as duplicate-image")
+        if self.image.is_some() {
+            return Ruling::No(Refusal::new(PictureCode::DuplicateImage));
+        }
+        self.image = Some(image);
+        Ruling::Yes(())
     }
 
     /// The `Depiction` of this work under `name`: its media, one per medium, each a `MediaRef` (the NAME of the image
@@ -103,7 +110,9 @@ impl Picture {
     /// # Errors
     /// [`DuplicateMedium`]: never in slice 1 (one image per medium); kept so a later second medium cannot be silent.
     pub fn depiction(&self, name: ObjectName) -> Result<Option<Depiction>, DuplicateMedium> {
-        let _ = name;
-        todo!("PI-1b: Depiction::new(name, [(picture-2d, MediaRef)]) when an image is attached")
+        self.image
+            .as_ref()
+            .map(|image| Depiction::new(name, vec![(Self::medium(), image.media_ref())]))
+            .transpose()
     }
 }
