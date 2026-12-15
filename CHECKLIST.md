@@ -14,7 +14,7 @@ Standards behind it: schema.org `Photograph`, `Painting` (extending `CreativeWor
 - [ ] The `FileRef` carries a SHA-256, the files backend hashes with blake3: resolve before PI-1d (the store takes the reference as the seam gives it); not resolved in PI-1d, the service takes `file.sha256` as 64 hex digits as the contract says.
 - [ ] Floor: `fs-kernel-types` 0.1.13 (the media kits and `Depiction` first exist there).
 - [ ] `Import` as an object trait (a strategy per source, first a stored object, later capture): not needed in slice 1 (`attach_image` is the one way in); decide when the capture module writes pictures.
-- [ ] Remove the `[patch]` block and take registry versions before any tag.
+- [x] Remove the `[patch]` block and take registry versions before any tag (2026-12-15; service pins fs-rpc, fs-kernel-rights, fs-kernel-service-shell 0.7.0, rust-version 1.95).
 - [ ] The catalog `requires` the module `files` at 0.7.0 (a guess until the files module names its version); check when it is tagged.
 - [ ] A store query by owner (the object model has none): the store reads the context `picture` and filters by owner; replace with an owner query when `fs-objects` has one.
 
@@ -29,3 +29,4 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] Owner (advisor, interfaces 0.7.1 review): with the real files adapter, a picture's `ImageRecord` and owner are NEVER taken from `StorageFacts.owner` (the owner of the entry found, possibly someone else's shared copy of the same bytes). The owner always comes from the caller's context at the door; `stat_by_ref` only proves the file is there and visible, and gives size and media type. Kit row: attaching a file seen through someone else's share gives a record owned by the caller.
 - [ ] Kind names (advisor, PI-1d): the re-spelling in `kind_of` belongs in the case-free registry, and it breaks for a two-word kind.
 - [ ] `page.may` offers create without asking the rules (fine while only the owner gets through); ask the rules once seats come.
+- [ ] FULL review and mutation tests of fs-module-picture (owner-only rights, no existence oracle, files seam, EXIF privacy) before V1.
