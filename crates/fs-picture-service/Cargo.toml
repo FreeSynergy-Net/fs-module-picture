@@ -32,7 +32,7 @@ fs-kernel-types = { version = "0.1.13", registry = "freesynergy", features = ["v
 fs-kernel-decision = { version = "0.7.0", registry = "freesynergy" }
 fs-objects = { version = "0.3", registry = "freesynergy" }
 # The released `Entry` of the storage contract (git dependency, `publish = false` upstream; same head as the module crate).
-fs-kernel-storage = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "41db408e804c9748067e6909256e42f0082677dd" }
+fs-kernel-storage = { version = "0.7.0", git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "41db408e804c9748067e6909256e42f0082677dd" }
 async-trait = "0.1"
 capnp = "0.27"
 capnp-rpc = "0.27"
