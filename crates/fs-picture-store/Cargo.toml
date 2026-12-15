@@ -14,7 +14,7 @@ name = "fs_picture_store"
 
 [dependencies]
 fs-picture-module = { path = "../fs-picture-module", version = "0.0.1", registry = "freesynergy" }
-fs-kernel-decision = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-decision = { version = "0.7.1", registry = "freesynergy" }
 # The object store: every write is one unit with its log entry; the revision is `rev` of the stored object.
 fs-objects = { version = "0.3", registry = "freesynergy" }
 fs-kernel-types = { version = "0.1.13", registry = "freesynergy" }

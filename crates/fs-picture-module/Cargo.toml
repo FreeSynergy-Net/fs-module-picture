@@ -16,14 +16,11 @@ name = "fs_picture_module"
 # The checked-name base, `ObjectId`, `Depiction`, `MediaRef`, `MediaKit`, `KindSheet`, `FileRef`, the coded errors.
 fs-kernel-types = { version = "0.1.13", registry = "freesynergy", features = ["v7"] }
 # The decision standard: a verdict is a `Ruling`; a no is a `Why`.
-fs-kernel-decision = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-decision = { version = "0.7.1", registry = "freesynergy" }
 # The one registry type (picture kinds are looked up by name).
-fs-kernel-registry = { version = "0.7.0", registry = "freesynergy" }
-# The storage contract: its `Entry` carries the facts of a stored file. Git dependency (the crate is `publish = false`
-# upstream, card at fs-kernel-interfaces); the same interfaces head as the patch block.
-# The license standard: the one `LicenseName` (an SPDX expression). Git dependency (`publish = false` upstream), same head.
-fs-kernel-license = { version = "0.7.0", git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "41db408e804c9748067e6909256e42f0082677dd" }
-fs-kernel-storage = { version = "0.7.0", git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "41db408e804c9748067e6909256e42f0082677dd" }
+fs-kernel-registry = { version = "0.7.1", registry = "freesynergy" }
+fs-kernel-license = { version = "0.7.1", registry = "freesynergy" }
+fs-kernel-storage = { version = "0.7.1", registry = "freesynergy" }
 async-trait = "0.1"
 serde_json = "1"
 
@@ -40,4 +37,4 @@ required-features = ["conformance"]
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt", "macros"] }
-fs-kernel-interfaces = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-interfaces = { version = "0.7.1", registry = "freesynergy" }
