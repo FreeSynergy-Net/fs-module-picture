@@ -80,6 +80,12 @@ impl Picture {
         &*self.license
     }
 
+    /// The license statement as a handle a copy of the work can hold (a replace keeps the caller's statement).
+    #[must_use]
+    pub fn license_handle(&self) -> Arc<dyn License> {
+        Arc::clone(&self.license)
+    }
+
     /// The name of the image record, if one is attached.
     #[must_use]
     pub const fn image(&self) -> Option<&ImageName> {
@@ -102,6 +108,12 @@ impl Picture {
         }
         self.image = Some(image);
         Ruling::Yes(())
+    }
+
+    /// Takes the image away from the work and gives its name back (`None` when it had none). The bytes are not touched: they
+    /// are in the storage, and the work only stops naming them.
+    pub fn detach(&mut self) -> Option<ImageName> {
+        self.image.take()
     }
 
     /// The `Depiction` of this work under `name`: its media, one per medium, each a `MediaRef` (the NAME of the image

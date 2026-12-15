@@ -55,6 +55,10 @@ pub trait Pictures: Send + Sync {
         content: FileRef,
     ) -> Verdict<StoredPicture>;
 
+    /// Takes the image record away from the work `id`, if the work is still at `expect`. The work stays and so do the stored
+    /// bytes (this is no delete). A work without an image answers yes and stays as it is (no write, same revision).
+    async fn detach_image(&self, id: &PictureId, expect: Revision) -> Verdict<StoredPicture>;
+
     /// Replaces the title, kind and license statement of a work of the caller if it is still at `expect`; the image stays.
     async fn replace(
         &self,

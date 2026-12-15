@@ -4,6 +4,7 @@
 //! sort, a `Sketch` ...) is a new object and one `register` call, and no existing file changes. Never an enum with branches.
 
 use std::fmt::Debug;
+use std::sync::Arc;
 
 use fs_kernel_registry::{Keyed, Refused, Registry};
 use fs_kernel_types::contract_name::CheckedName;
@@ -81,7 +82,16 @@ fn sheet_of(name: &str, standard: &str, label: &str) -> Result<KindSheet, Descri
 /// Pattern: Registry - the kinds of work by kind name; the composition root fills it. A stored record names its kind, this
 /// finds the object.
 pub struct PictureKinds {
-    kinds: Registry<dyn PictureKind>,
+    kinds: Registry<Shared>,
+}
+
+/// A kind object that works can share (the registry holds boxes; a work holds an `Arc`).
+struct Shared(Arc<dyn PictureKind>);
+
+impl Keyed for Shared {
+    fn key(&self) -> &str {
+        self.0.key()
+    }
 }
 
 impl PictureKinds {
@@ -116,7 +126,7 @@ impl PictureKinds {
     /// # Errors
     /// [`Refused`]: the kind name is in use; nothing changed.
     pub fn register(&mut self, kind: Box<dyn PictureKind>) -> Result<&mut Self, Refused> {
-        self.kinds.register(kind)?;
+        self.kinds.register(Box::new(Shared(Arc::from(kind))))?;
         Ok(self)
     }
 }
@@ -136,6 +146,18 @@ impl PictureKinds {
     pub fn kind(&self, name: &KindName) -> Result<&dyn PictureKind, Refusal> {
         self.kinds
             .get(&name.as_str().to_ascii_lowercase())
+            .map(|shared| &*shared.0)
+            .ok_or(Refusal::new(PictureCode::BadRecord))
+    }
+
+    /// The same kind object as a handle a work can hold.
+    ///
+    /// # Errors
+    /// `bad-record`: no kind of this name is registered.
+    pub fn shared(&self, name: &KindName) -> Result<Arc<dyn PictureKind>, Refusal> {
+        self.kinds
+            .get(&name.as_str().to_ascii_lowercase())
+            .map(|shared| Arc::clone(&shared.0))
             .ok_or(Refusal::new(PictureCode::BadRecord))
     }
 }

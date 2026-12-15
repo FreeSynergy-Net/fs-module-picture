@@ -11,6 +11,7 @@
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 
+pub mod content;
 mod image_name;
 mod image_record;
 #[cfg(feature = "conformance")]
@@ -23,6 +24,8 @@ mod picture_name;
 mod pictures;
 mod refusal;
 mod stat_by_ref;
+#[cfg(feature = "conformance")]
+pub mod store_kit;
 
 pub use image_name::ImageName;
 pub use image_record::ImageRecord;

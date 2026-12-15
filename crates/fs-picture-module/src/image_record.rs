@@ -75,6 +75,26 @@ impl ImageRecord {
         })
     }
 
+    /// A record read back from a store: its facts were checked when it was made, so they are not asked again.
+    #[must_use]
+    pub const fn kept(
+        name: ImageName,
+        content: Reference,
+        encoding_format: MediaTypeName,
+        content_size: Option<Measure>,
+        width: Option<Measure>,
+        height: Option<Measure>,
+    ) -> Self {
+        Self {
+            name,
+            content,
+            encoding_format,
+            content_size,
+            width,
+            height,
+        }
+    }
+
     /// The name of the record.
     #[must_use]
     pub const fn name(&self) -> &ImageName {
