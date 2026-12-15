@@ -12,6 +12,8 @@
 #![warn(clippy::pedantic)]
 
 pub mod content;
+#[cfg(feature = "conformance")]
+mod fake_files;
 mod image_name;
 mod image_record;
 #[cfg(feature = "conformance")]
@@ -27,6 +29,8 @@ mod stat_by_ref;
 #[cfg(feature = "conformance")]
 pub mod store_kit;
 
+#[cfg(feature = "conformance")]
+pub use fake_files::{FakeFiles, Handles};
 pub use image_name::ImageName;
 pub use image_record::ImageRecord;
 pub use license::{LICENSE_TEXT_MAX, License, NamedLicense, NoLicenseGiven};

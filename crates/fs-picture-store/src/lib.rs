@@ -15,5 +15,6 @@
 #![warn(clippy::pedantic)]
 
 mod object_pictures;
+mod stop;
 
 pub use object_pictures::ObjectPictures;

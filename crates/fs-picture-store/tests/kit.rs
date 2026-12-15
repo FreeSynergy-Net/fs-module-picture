@@ -8,7 +8,8 @@ use fs_kernel_types::{BasicValue, PersonArt, PersonRef, Reference};
 use fs_objects::testing::{options, owner};
 use fs_objects::{By, Store, TursoStore};
 use fs_picture_module::kit::sample_entry;
-use fs_picture_module::store_kit::{FakeFiles, Handles, run};
+use fs_picture_module::store_kit::run;
+use fs_picture_module::{FakeFiles, Handles};
 use fs_picture_module::{ImageName, Photograph, Picture, PictureKinds, PictureName, Pictures};
 use fs_picture_store::ObjectPictures;
 

@@ -8,15 +8,15 @@
 
 use std::sync::Arc;
 
+use crate::stop::{Done, Stop, no, refused, stop_of, verdict};
 use async_trait::async_trait;
-use fs_kernel_decision::{Needed, Pending, Ruling};
 use fs_kernel_types::variants::ObjectName;
 use fs_kernel_types::{FileRef, Page, PageCursor, Revision, Utc};
 use fs_objects::{By, Envelope, Order, Outcome, Query, Store, StoredObject, Write};
 use fs_picture_module::content::{CONTEXT, MEDIA_TYPE, from_value, to_value};
 use fs_picture_module::{
-    ImageName, ImageRecord, Picture, PictureCode, PictureId, PictureKinds, Pictures, Refusal,
-    StatByRef, StoredPicture, Verdict,
+    ImageName, ImageRecord, Picture, PictureCode, PictureId, PictureKinds, Pictures, StatByRef,
+    StoredPicture, Verdict,
 };
 
 /// The works of one person in an object store; every call acts as `by` and sees only what `by.owner` owns.
@@ -25,41 +25,6 @@ pub struct ObjectPictures<S> {
     by: By,
     kinds: PictureKinds,
     files: Arc<dyn StatByRef>,
-}
-
-/// Why a call stops: a no with its code, or a backend that could not answer (never with its text).
-enum Stop {
-    No(PictureCode),
-    Unavailable,
-}
-
-type Done<T> = Result<T, Stop>;
-
-fn verdict<T>(done: Done<T>) -> Verdict<T> {
-    match done {
-        Ok(result) => Ruling::Yes(result),
-        Err(Stop::No(code)) => Ruling::No(Refusal::new(code)),
-        Err(Stop::Unavailable) => Ruling::NotYet(Pending::missing(Needed::unreadable())),
-    }
-}
-
-fn no<T>(code: PictureCode) -> Done<T> {
-    Err(Stop::No(code))
-}
-
-fn stop_of(why: &fs_objects::Error) -> Stop {
-    match why {
-        fs_objects::Error::NotFound(_) => Stop::No(PictureCode::UnknownObject),
-        _ => Stop::Unavailable,
-    }
-}
-
-fn refused<T>(verdict: Verdict<T>) -> Done<T> {
-    match verdict {
-        Ruling::Yes(result) => Ok(result),
-        Ruling::No(refusal) => no(refusal.picture_code()),
-        Ruling::Nothing | Ruling::NotYet(_) => Err(Stop::Unavailable),
-    }
 }
 
 impl<S: Store> ObjectPictures<S> {
