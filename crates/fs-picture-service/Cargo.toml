@@ -7,7 +7,8 @@ repository.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-publish = ["freesynergy"]
+# UNPUBLISHED (ruling, advisor b9 15.12.): a composition root; its catalog json lives at the repo root, outside the crate, so it cannot be packed; ships as the CI-built package of the tag, never through the registry.
+publish = false
 
 [lib]
 name = "fs_picture_service"
