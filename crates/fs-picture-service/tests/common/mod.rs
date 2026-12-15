@@ -8,7 +8,7 @@ use fs_kernel_rights::OwnerOnly;
 use fs_kernel_types::PersonRef;
 use fs_objects::testing::{options, owner};
 use fs_objects::{By, TursoStore};
-use fs_picture_module::{FakeFiles, PictureKinds};
+use fs_picture_module::{FakeFiles, PictureKinds, StatByRef};
 use fs_picture_service::{Limits, PictureCore, PictureService};
 use fs_picture_store::ObjectPictures;
 use fs_rpc::{ActorOfConnection, FixedPerson, Ports};
@@ -29,8 +29,9 @@ pub fn other() -> PersonRef {
     }
 }
 
-/// Pictures over a volatile object store, and the files of the owner the tests can put a file into.
-pub async fn pictures(files: Arc<FakeFiles>) -> ObjectPictures<TursoStore> {
+/// Pictures over a volatile object store, and the seam to the files of the owner (a fake the tests can put a file into, or any
+/// other seam).
+pub async fn pictures(files: Arc<dyn StatByRef>) -> ObjectPictures<TursoStore> {
     let store = TursoStore::open_with(":memory:", options()).await.unwrap();
     ObjectPictures::new(
         Arc::new(store),
@@ -55,6 +56,16 @@ pub async fn serve_files(
     owner: PersonRef,
     actor: impl ActorOfConnection + 'static,
     files: Arc<FakeFiles>,
+) -> (std::path::PathBuf, oneshot::Sender<()>) {
+    serve_seam(dir, owner, actor, files).await
+}
+
+/// The same over any seam to the files (one that fails, cannot be reached or does not answer in time).
+pub async fn serve_seam(
+    dir: &std::path::Path,
+    owner: PersonRef,
+    actor: impl ActorOfConnection + 'static,
+    files: Arc<dyn StatByRef>,
 ) -> (std::path::PathBuf, oneshot::Sender<()>) {
     let core = PictureCore::new(
         pictures(files).await,

@@ -1,12 +1,12 @@
 //! The shape of the interface: the traits are object-safe and thread-safe, the names check their form, every refusal is a
-//! reason of its own, and the seam to storage answers a foreign and a missing file alike.
+//! reason of its own, and the seam to storage answers a foreign and a missing file alike, and files it cannot ask never as missing.
 //!
 //! Pattern: Specification - each test is one promise of the interface.
 
 use std::collections::HashMap;
 
 use async_trait::async_trait;
-use fs_kernel_decision::{ReasonCode, Why};
+use fs_kernel_decision::{Needed, Pending, ReasonCode, Ruling, Why};
 use fs_kernel_license::LicenseName;
 use fs_kernel_registry::Keyed;
 use fs_kernel_storage::{Entry, EntryId, Kind};
@@ -17,9 +17,9 @@ use fs_kernel_types::{
     BasicValue, FileRef, MediaType, PersonArt, PersonRef, Reference, TypeProblem,
 };
 use fs_picture_module::{
-    ImageName, LICENSE_TEXT_MAX, License, NamedLicense, NoLicenseGiven, NotFound, Painting,
+    ImageName, LICENSE_TEXT_MAX, License, NamedLicense, NoEntry, NoLicenseGiven, Painting,
     Photograph, PictureCode, PictureId, PictureKind, PictureKinds, PictureName, Pictures, Refusal,
-    StatByRef,
+    StatByRef, Verdict,
 };
 
 fn thread_safe<T: ?Sized + Send + Sync>() {}
@@ -48,10 +48,10 @@ struct FakeStat {
 
 #[async_trait]
 impl StatByRef for FakeStat {
-    async fn stat_by_ref(&self, file: &FileRef) -> Result<Entry, NotFound> {
+    async fn stat_by_ref(&self, file: &FileRef) -> Result<Entry, NoEntry> {
         match self.files.get(&file.sha256) {
             Some(entry) if entry.owner == self.caller => Ok(entry.clone()),
-            _ => Err(NotFound),
+            _ => Err(NoEntry::NotFound),
         }
     }
 }
@@ -142,4 +142,43 @@ async fn a_foreign_and_a_missing_file_answer_alike() {
     let foreign = stat.stat_by_ref(&theirs).await;
     let missing = stat.stat_by_ref(&file(3)).await;
     assert_eq!(foreign.unwrap_err(), missing.unwrap_err());
+}
+
+#[test]
+fn a_missing_file_is_unknown_and_unreachable_files_are_a_not_yet() {
+    // Not there (for the caller): the no `unknown-object`, nothing to wait for.
+    let missing: Verdict = NoEntry::NotFound.verdict();
+    assert!(
+        matches!(&missing, Ruling::No(r) if r.picture_code() == PictureCode::UnknownObject),
+        "{missing:?}"
+    );
+    // Cannot be asked: never a no and never `unknown-object`, a not-yet that waits for the files.
+    let unreachable: Verdict = NoEntry::Unavailable.verdict();
+    let Ruling::NotYet(pending) = &unreachable else {
+        panic!("unreachable files must be a not-yet, got {unreachable:?}");
+    };
+    assert_eq!(
+        PictureCode::waited_for(pending),
+        Some(PictureCode::FilesUnreachable)
+    );
+    assert_ne!(NoEntry::NotFound, NoEntry::Unavailable);
+}
+
+#[test]
+fn every_code_reads_back_from_its_not_yet_and_a_plain_not_yet_is_none() {
+    for &code in PictureCode::ALL {
+        assert_eq!(PictureCode::waited_for(&code.pending()), Some(code));
+    }
+    let plain = Pending::missing(Needed::unreadable());
+    assert_eq!(PictureCode::waited_for(&plain), None);
+}
+
+#[test]
+fn unreachable_files_are_a_problem_of_their_own_kind() {
+    let refusal = Refusal::new(PictureCode::FilesUnreachable);
+    assert_eq!(refusal.kind().key(), "unavailable");
+    assert_ne!(
+        refusal.kind().key(),
+        Refusal::new(PictureCode::UnknownObject).kind().key()
+    );
 }

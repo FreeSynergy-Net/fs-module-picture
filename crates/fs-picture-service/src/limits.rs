@@ -1,7 +1,9 @@
-//! What a person may set about the module: the size of a page.
+//! What a person may set about the module: the size of a page, and how long the files are waited for.
 //!
 //! Pattern: Parameter Object (data with a default) - the default ships as data here and a settings profile replaces it; no number
 //! stands in the code of a command. Nothing picks its own profile: the composition root hands the limits in.
+
+use crate::files::FilesWait;
 
 /// How many works a page holds: when the caller names none, and the most.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -45,14 +47,18 @@ impl PageSize {
 pub struct Limits {
     /// The page size.
     pub page: PageSize,
+    /// How long the files are waited for before an attach says they cannot be reached.
+    pub files: FilesWait,
 }
 
 impl Limits {
-    /// The shipped defaults: 100 works a page. (Card: the settings profile store replaces them when it is usable.)
+    /// The shipped defaults: 100 works a page, the files waited for five seconds. (Card: the settings profile store replaces them
+    /// when it is usable.)
     #[must_use]
-    pub const fn standard() -> Self {
+    pub fn standard() -> Self {
         Self {
             page: PageSize::standard(),
+            files: FilesWait::standard(),
         }
     }
 }

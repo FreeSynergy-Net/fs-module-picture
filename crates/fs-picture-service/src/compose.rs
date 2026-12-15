@@ -14,7 +14,7 @@ use fs_picture_store::ObjectPictures;
 use fs_rpc::{Ports, Start, prepare_data_dir};
 
 use crate::core::PictureCore;
-use crate::files::FilesNotConnected;
+use crate::files::{FilesNotConnected, FilesWithin};
 use crate::limits::Limits;
 use crate::service::PictureService;
 
@@ -23,7 +23,8 @@ pub(crate) const NAME: &str = "fs-picture-service";
 
 /// The module over its store `objects.db` in [`Start::data`]. Call it inside the `LocalSet` of the program.
 ///
-/// The files seam is [`FilesNotConnected`] until the storage contract can look a file up by its reference (card).
+/// The files seam is [`FilesNotConnected`] (every attach: the files cannot be reached) until the storage contract can look a file up
+/// by its reference (card); any seam is asked within the files wait of the limits.
 ///
 /// # Errors
 /// The start value has no owner (nothing is made or opened then), the data folder is not private to this user or cannot be made, or
@@ -39,13 +40,14 @@ pub async fn build(start: &Start) -> io::Result<PictureService<ObjectPictures<Tu
         .await
         .map_err(io::Error::other)?;
     let by = By::new(me.id.canonical(), me.clone());
+    let limits = Limits::standard();
     let pictures = ObjectPictures::new(
         Arc::new(store),
         by,
         PictureKinds::standard(),
-        Arc::new(FilesNotConnected),
+        Arc::new(FilesWithin::new(Arc::new(FilesNotConnected), limits.files)),
     );
-    Ok(build_over(pictures, me, ports, Limits::standard()))
+    Ok(build_over(pictures, me, ports, limits))
 }
 
 /// The module over a store of works (the object store, or any other that meets the kit) behind the door, with the rules of `me`.

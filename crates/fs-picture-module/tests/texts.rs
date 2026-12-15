@@ -41,3 +41,21 @@ fn every_kind_has_the_words_its_sheet_names() {
     }
     assert!(en.contains("picture.license.none"));
 }
+
+#[test]
+fn unreachable_files_are_never_worded_as_missing() {
+    let key = message_key(PictureCode::FilesUnreachable);
+    for (language, reached, missing) in [
+        ("en", "cannot be reached", "no such"),
+        ("de", "nicht erreichbar", "gibt es nicht"),
+    ] {
+        let path = format!("{}/../../texts/{language}.mf2", env!("CARGO_MANIFEST_DIR"));
+        let text = std::fs::read_to_string(path).expect("the texts file");
+        let words = text
+            .lines()
+            .find_map(|l| l.strip_prefix(&format!("{key} = ")))
+            .expect("words for files-unreachable");
+        assert!(words.contains(reached), "{language}: {words}");
+        assert!(!words.contains(missing), "{language}: {words}");
+    }
+}

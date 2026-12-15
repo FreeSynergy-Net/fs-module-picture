@@ -6,7 +6,8 @@
 //!
 //! Nobody names the actor: the connection only decides who may call, the owner is the person "me" of the module person (the service
 //! stays up and says `not-set-up-yet` until it exists). Nothing is deleted and nothing is taken back yet. The files module is not
-//! connected yet (`FilesNotConnected`): `image.attach` answers `unknown-record` until it is. A refusal is a code and nothing else.
+//! connected yet (`FilesNotConnected`): `image.attach` answers `unavailable` (`files-unreachable`) until it is, never "not there".
+//! A refusal is a code and nothing else.
 //!
 //! Pattern: Facade - this file only declares modules and re-exports.
 
@@ -30,7 +31,7 @@ mod start;
 pub use catalog::{COMMANDS, FORMS};
 pub use compose::{build, build_over};
 pub use core::PictureCore;
-pub use files::FilesNotConnected;
+pub use files::{FilesNotConnected, FilesWait, FilesWithin};
 pub use forms::{
     COMMAND_CREATE, COMMAND_GET, COMMAND_IMAGE_ATTACH, COMMAND_IMAGE_REMOVE, COMMAND_LIST,
     COMMAND_UPDATE, FORM_RECORD, FORM_ROWS, LEVEL, PROGRAM, PROVIDER,

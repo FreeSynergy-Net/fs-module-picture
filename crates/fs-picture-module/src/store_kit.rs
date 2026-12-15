@@ -10,6 +10,8 @@ use fs_kernel_decision::Ruling;
 use fs_kernel_storage::Entry;
 use fs_kernel_types::FileRef;
 
+#[path = "store_rows_files.rs"]
+mod rows_files;
 #[path = "store_rows_more.rs"]
 mod rows_more;
 
@@ -55,6 +57,8 @@ where
     rows_more::two_owners_with_the_same_bytes_have_two_works(&make().await).await;
     rows_more::replace_keeps_the_image(&make().await).await;
     rows_more::detach_keeps_the_bytes(&make().await).await;
+    rows_files::unreachable_files_are_never_not_there(&make().await).await;
+    rows_files::a_file_the_reachable_files_lack_is_unknown(&make().await).await;
 }
 
 async fn created_reads_back<S: Pictures>(h: &Handles<S>) {

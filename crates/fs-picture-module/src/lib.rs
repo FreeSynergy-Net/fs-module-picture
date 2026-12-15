@@ -40,4 +40,4 @@ pub use picture_kind::{Painting, Photograph, PictureKind, PictureKinds};
 pub use picture_name::{PICTURE_NAME_MAX, PictureName};
 pub use pictures::{Pictures, StoredPicture};
 pub use refusal::{PictureCode, Refusal, Verdict};
-pub use stat_by_ref::{NotFound, StatByRef};
+pub use stat_by_ref::{NoEntry, StatByRef};

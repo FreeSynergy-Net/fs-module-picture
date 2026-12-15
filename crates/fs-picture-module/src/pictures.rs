@@ -46,7 +46,8 @@ pub trait Pictures: Send + Sync {
     ///
     /// The module asks the storage seam ([`StatByRef`](crate::StatByRef)) for the facts of `content` and the released media
     /// kit whether they fit `ImageObject`; the caller types no fact. Refusals: `unknown-object` (the work, or the file, alike
-    /// for foreign and missing), `not-an-image`, `stale-revision`, `duplicate-image`.
+    /// for foreign and missing), `not-an-image`, `stale-revision`, `duplicate-image`. Files that cannot be asked are a not-yet
+    /// that waits for `files-unreachable` ([`PictureCode::waited_for`](crate::PictureCode::waited_for)), never `unknown-object`.
     async fn attach_image(
         &self,
         id: &PictureId,

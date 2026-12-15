@@ -10,6 +10,7 @@ picture-error-stale-revision = Das Bild wurde inzwischen geaendert. Oeffne es ne
 picture-error-bad-record = Dem gespeicherten Bild fehlt ein Feld oder es ist falsch.
 picture-error-too-many-images = Das Bild hat so viele Bilddateien, wie es haben darf.
 picture-error-duplicate-image = Das Bild hat schon eine Bilddatei.
+picture-error-files-unreachable = Die Dateien sind gerade nicht erreichbar, darum ist ueber diese Datei noch nichts bekannt. Versuche es spaeter noch einmal.
 
 # Die Befehle, ihre Parameter und die Spalten (catalog/commands.json, catalog/forms.json).
 picture.cmd.list = Bilder auflisten

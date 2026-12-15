@@ -10,13 +10,14 @@ use std::sync::Arc;
 
 use crate::stop::{Done, Stop, no, refused, stop_of, verdict};
 use async_trait::async_trait;
+use fs_kernel_decision::Ruling;
 use fs_kernel_types::variants::ObjectName;
 use fs_kernel_types::{FileRef, Page, PageCursor, Revision, Utc};
 use fs_objects::{By, Envelope, Order, Outcome, Query, Store, StoredObject, Write};
 use fs_picture_module::content::{CONTEXT, MEDIA_TYPE, from_value, to_value};
 use fs_picture_module::{
-    ImageName, ImageRecord, Picture, PictureCode, PictureId, PictureKinds, Pictures, StatByRef,
-    StoredPicture, Verdict,
+    ImageName, ImageRecord, NoEntry, Picture, PictureCode, PictureId, PictureKinds, Pictures,
+    StatByRef, StoredPicture, Verdict,
 };
 
 /// The works of one person in an object store; every call acts as `by` and sees only what `by.owner` owns.
@@ -89,7 +90,7 @@ impl<S: Store> ObjectPictures<S> {
             Outcome::Done(_) => self.stored(&self.read(id).await?),
             Outcome::Conflict { .. } => no(PictureCode::StaleRevision),
             Outcome::Gone => no(PictureCode::UnknownObject),
-            _ => Err(Stop::Unavailable),
+            _ => Err(Stop::unreadable()),
         }
     }
 
@@ -142,7 +143,7 @@ impl<S: Store> ObjectPictures<S> {
             .map_err(|_| Stop::No(PictureCode::BadRecord))?;
         match self.write(object, None).await? {
             Outcome::Done(_) => self.stored(&self.read(&id).await?),
-            _ => Err(Stop::Unavailable),
+            _ => Err(Stop::unreadable()),
         }
     }
 
@@ -173,12 +174,14 @@ impl<S: Store> ObjectPictures<S> {
         let object = self.at(id, expect).await?;
         let (mut picture, _) = from_value(&object.envelope.name, &object.content, &self.kinds)
             .map_err(|r| Stop::No(r.picture_code()))?;
-        // A missing file and the file of someone else answer alike, before anything is said about its content.
-        let entry = self
-            .files
-            .stat_by_ref(&content)
-            .await
-            .map_err(|_| Stop::No(PictureCode::UnknownObject))?;
+        // A missing file and the file of someone else answer alike, before anything is said about its content; files that cannot
+        // be asked are told to give their own verdict (a not-yet for the files), never "not there".
+        let entry = refused(
+            self.files
+                .stat_by_ref(&content)
+                .await
+                .map_or_else(NoEntry::verdict, Ruling::Yes),
+        )?;
         let record = refused(ImageRecord::from_entry(image.clone(), &entry))?;
         refused(picture.attach(image))?;
         self.put(

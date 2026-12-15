@@ -3,7 +3,7 @@
 //! Pattern: Result Object - a verdict is a `Ruling` of `fs-kernel-decision`; the reason answers for itself (`Why`). A refusal
 //! is a code and nothing else: no file name, no path, no title of a work, never the existence of someone else's object.
 
-use fs_kernel_decision::{ProblemKind, ReasonCode, Ruling, Status, Why};
+use fs_kernel_decision::{NeedKey, Needed, Pending, ProblemKind, ReasonCode, Ruling, Status, Why};
 use fs_kernel_registry::Keyed;
 use fs_kernel_types::coded::ErrorCode;
 use fs_kernel_types::contract_name::CheckedName;
@@ -24,6 +24,9 @@ pub enum PictureCode {
     TooManyImages,
     /// The work already has an image in this medium, or a record of this name.
     DuplicateImage,
+    /// The files (the files module or the storage behind it) could not be asked: not connected, failing, or no answer in time.
+    /// Nothing is said about the file. It travels as a not-yet ([`PictureCode::pending`]), never as a no.
+    FilesUnreachable,
 }
 
 impl ErrorCode for PictureCode {
@@ -36,6 +39,7 @@ impl ErrorCode for PictureCode {
         Self::BadRecord,
         Self::TooManyImages,
         Self::DuplicateImage,
+        Self::FilesUnreachable,
     ];
 
     fn as_str(self) -> &'static str {
@@ -46,7 +50,36 @@ impl ErrorCode for PictureCode {
             Self::BadRecord => "bad-record",
             Self::TooManyImages => "too-many-images",
             Self::DuplicateImage => "duplicate-image",
+            Self::FilesUnreachable => "files-unreachable",
         }
+    }
+}
+
+impl PictureCode {
+    /// The not-yet that waits for what this code names: ask again when it can be answered. Its word is the reason of the code
+    /// (`picture.<code>`), so [`PictureCode::waited_for`] reads it back.
+    #[must_use]
+    pub fn pending(self) -> Pending {
+        Pending::missing(self.need().unwrap_or_else(Needed::unreadable))
+    }
+
+    /// The code a not-yet of this crate waits for, if it waits for one ([`PictureCode::pending`]); `None` for any other
+    /// not-yet (such as facts that could not be read).
+    #[must_use]
+    pub fn waited_for(pending: &Pending) -> Option<Self> {
+        let (_, missing) = pending.wake();
+        Self::ALL
+            .iter()
+            .copied()
+            .find(|code| code.need().is_some_and(|need| missing.contains(&need)))
+    }
+
+    /// The thing a not-yet of this code waits for; `None` only if a code name ever stopped being a dotted word (a test walks
+    /// all codes).
+    fn need(self) -> Option<Needed> {
+        NeedKey::parse(&format!("picture.{}", self.as_str()))
+            .ok()
+            .map(Needed::of)
     }
 }
 
@@ -120,18 +153,35 @@ impl ProblemKind for Invalid {
     }
 }
 
+/// Pattern: Strategy - the kind of problem "it cannot be asked now".
+struct Unreachable;
+
+impl Keyed for Unreachable {
+    fn key(&self) -> &'static str {
+        "unavailable"
+    }
+}
+
+impl ProblemKind for Unreachable {
+    fn status(&self) -> Status {
+        const STATUS: Status = Status::fixed(503);
+        STATUS
+    }
+}
+
 /// Used only if a code name ever stopped being a dotted word; a test walks all codes.
 const UNNAMED: ReasonCode = ReasonCode::fixed("picture.refused");
 
 impl Why for Refusal {
     fn kind(&self) -> &'static dyn ProblemKind {
-        // A closed set of three kinds of problem, matched in this one place.
+        // A closed set of four kinds of problem, matched in this one place.
         match self.0 {
             PictureCode::UnknownObject => &Absent,
             PictureCode::StaleRevision
             | PictureCode::TooManyImages
             | PictureCode::DuplicateImage => &Conflict,
             PictureCode::NotAnImage | PictureCode::BadRecord => &Invalid,
+            PictureCode::FilesUnreachable => &Unreachable,
         }
     }
 

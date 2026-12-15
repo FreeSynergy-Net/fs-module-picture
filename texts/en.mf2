@@ -10,6 +10,7 @@ picture-error-stale-revision = The picture was changed meanwhile. Open it again.
 picture-error-bad-record = The stored picture is missing a field or has a wrong one.
 picture-error-too-many-images = The picture holds as many images as it may.
 picture-error-duplicate-image = The picture has an image already.
+picture-error-files-unreachable = The files cannot be reached right now, so nothing is known about this file yet. Try again later.
 
 # The commands, their parameters and the columns (catalog/commands.json, catalog/forms.json).
 picture.cmd.list = List pictures
