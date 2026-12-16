@@ -910,7 +910,7 @@ dependencies = [
 
 [[package]]
 name = "fs-picture-module"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "async-trait",
  "fs-kernel-decision",
@@ -925,7 +925,7 @@ dependencies = [
 
 [[package]]
 name = "fs-picture-service"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "async-trait",
  "capnp",
@@ -948,7 +948,7 @@ dependencies = [
 
 [[package]]
 name = "fs-picture-store"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "async-trait",
  "fs-kernel-decision",

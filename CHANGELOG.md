@@ -4,6 +4,12 @@ Version = tag.
 
 ## Unreleased
 
+## 0.0.2 - 16.12.2026
+
+This tag ships the module package (release caller, Windows x86_64).
+
+Working version, only lightly tested, may change.
+
 - Module package pieces: the release caller (`release.yml`, kind module, name `picture`, service `fs-picture-service`, Windows x86_64 on), `metainfo.xml` and `catalog/settings.toml`. Written with the help of Claude Sonnet 5.5 (Anthropic).
 
 ## 0.0.1 - 15.12.2026

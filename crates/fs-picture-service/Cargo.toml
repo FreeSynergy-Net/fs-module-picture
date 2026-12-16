@@ -7,7 +7,7 @@ repository.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-# UNPUBLISHED (ruling, advisor b9 15.12.): a composition root; its catalog json lives at the repo root, outside the crate, so it cannot be packed; never through the registry; the program package comes with the release caller (a 0.0.2 card), this tag publishes the library crates only.
+# UNPUBLISHED (ruling, advisor b9 15.12.): a composition root; its catalog json lives at the repo root, outside the crate, so it cannot be packed; never through the registry; the program package is built by the CI from the tag (release caller), the registry gets the library crates only.
 publish = false
 
 [lib]
@@ -18,8 +18,8 @@ name = "fs-picture-service"
 path = "src/main.rs"
 
 [dependencies]
-fs-picture-module = { path = "../fs-picture-module", version = "0.0.1", registry = "freesynergy" }
-fs-picture-store = { path = "../fs-picture-store", version = "0.0.1", registry = "freesynergy" }
+fs-picture-module = { path = "../fs-picture-module", version = "0.0.2", registry = "freesynergy" }
+fs-picture-store = { path = "../fs-picture-store", version = "0.0.2", registry = "freesynergy" }
 # The contract of the module (renamed R-2: fs-interfaces -> fs-kernel-interfaces, fs-module -> fs-kernel-module).
 fs-kernel-interfaces = { version = "0.7.1", registry = "freesynergy" }
 fs-kernel-module = { version = "0.7.1", registry = "freesynergy" }
@@ -39,7 +39,7 @@ capnp-rpc = "0.27"
 tokio = { version = "1", features = ["rt", "time"] }
 
 [dev-dependencies]
-fs-picture-module = { path = "../fs-picture-module", version = "0.0.1", registry = "freesynergy", features = ["conformance"] }
+fs-picture-module = { path = "../fs-picture-module", version = "0.0.2", registry = "freesynergy", features = ["conformance"] }
 fs-objects = { version = "0.3", registry = "freesynergy", features = ["testing"] }
 tokio = { version = "1", features = ["rt", "net", "sync", "macros"] }
 tempfile = "3"
