@@ -65,3 +65,4 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] 21.12. The position cursor of list becomes a key cursor as soon as delete exists · A delete between two pages would shift the positions.
 - [ ] 21.12. Width and height of an image are read once at attach time, never typed by a caller · They stay optional in ImageRecord until a format reading exists, because they are not storage facts.
 - [ ] 21.12. Windows data-folder convention unknown · How the starter names a module's data folder on Windows is not read yet (decision needed)
+- [ ] 21.12. picture.import command for picture files · imports picture files into the picture module; without it only capture shots can fill a gallery
