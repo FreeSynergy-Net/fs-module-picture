@@ -31,3 +31,37 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] Kind names (advisor, PI-1d): the re-spelling in `kind_of` belongs in the case-free registry, and it breaks for a two-word kind.
 - [ ] `page.may` offers create without asking the rules (fine while only the owner gets through); ask the rules once seats come.
 - [ ] FULL review and mutation tests of fs-module-picture (owner-only rights, no existence oracle, files seam, EXIF privacy) before V1.
+- [ ] 21.12. Catalog requires the module files at 0.7.0 (a guess until the files module names its version) · Check when it is tagged.
+- [ ] 21.12. Consumer does not draw bytes before the last read came back without a checksum mismatch · Say it in the picture work package
+- [ ] 21.12. Delete the private seam StatByRef once the storage crate has the method stat_by_ref · It is a temporary mirror of an additive method; the card sits at fs-kernel-interfaces; today the storage crate is a git dependency only.
+- [ ] 21.12. draw_sample returns silently without a graphics card · The picture test draw_sample returns without a message when there is no graphics card; the old skipped note must come back
+- [ ] 21.12. Fix the files seam FilesNotConnected · image.attach answers unknown-record until a real files adapter exists
+- [ ] 21.12. Floor fs-kernel-types 0.1.13 for the picture module (media kits and Depiction first exist there)
+- [ ] 21.12. force_software returns one error text for both "not software" and "cannot say" · Both answers come back as Err(String); the first caller that must tell them apart (pictures in the browser, PW-3 and PW-4) needs a three-valued answer
+- [ ] 21.12. FULL review and mutation tests of the module before V1 (owner-only rights, no existence oracle, files seam, EXIF privacy)
+- [ ] 21.12. Host draws JPEG XL directly · Card: then PNG delivery is only an export
+- [ ] 21.12. Kind names: the re-spelling in kind_of belongs in the case-free registry, and it breaks for a two-word kind
+- [ ] 21.12. License check at share time: fs-kernel-license decides with may(Distribute); the module keeps only the license name and records a missing one as NoLicenseGiven · Never a default open license.
+- [ ] 21.12. Map a failure of the files backend to NotYet, not to NotFound · The StatByRef seam has only NotFound, so a backend failure reads as an unknown object; the adapter must give the service unavailable; add a kit row when the adapter is done. (started)
+- [ ] 21.12. Module picture is missing · the rough 3D build works only without texture until it exists
+- [ ] 21.12. One bad own record must not fail the whole list page · Skip it and mark it, so a damaged record does not hide the others.
+- [ ] 21.12. page.may offers create without asking the rules · Fine while only the owner gets through; ask the rules once seats come.
+- [ ] 21.12. Photo and RAW colour management · Colour management through the moxcms crate; RAW decoding is open: the candidate rawler is LGPL (licence not used for now) and a licence-clean decoder is still searched (decision needed)
+- [ ] 21.12. Photograph and Painting kinds · Work kinds that reuse the shared creative-work fields; media come through the depiction variant; no kit or standard entry for them exists yet
+- [ ] 21.12. Picture bodies · the picture bodies with the license key types (instead of an own licence name) and the spelling of the license object follow after the maps
+- [ ] 21.12. Picture files card · hash of the file (SHA-256) stays the reference; the files program records the hash at store time (started)
+- [ ] 21.12. Picture kinds mapped to standard names · pictures as photographs or paintings, sound as music recordings or podcast episodes, live streams as broadcast events; one mapping in the format module
+- [ ] 21.12. Picture module body not built · The repo exists but its body is not built; sound, paint and galleries wait for it
+- [ ] 21.12. Picture module with JPEG XL · a picture module is needed later; captures are PNG for now
+- [ ] 21.12. Picture pin to the rpc release · the picture crates still pin rpc by git revision
+- [ ] 21.12. Picture view must not decode images itself; decoding is a format package behind one format trait (raster read kind) · Pixel limit against decompression bombs as data with a floor (decision needed)
+- [ ] 21.12. Pictures stored as PNG for now · JPEG XL encoder gives files 18 to 70 percent bigger, so pictures are stored as PNG for now; JPEG XL stays selectable in a settings profile; PI-1 also measures oxipng; switch back when an encoder is really smaller
+- [ ] 21.12. Privacy of EXIF and XMP metadata · Strip or ask before location, device and time metadata leave the person's store; no stripping exists yet
+- [ ] 21.12. Release the module (tag 0.0.1) · Version 0.0.1 in changelog, working version; no tag yet
+- [ ] 21.12. Service page size limit moves from code default into a settings profile · No change feed or taking back yet; they come with the trash over the activity log.
+- [ ] 21.12. Store query by owner: the object model has none, so list reads all pictures and filters by owner · Replace it with an owner query when fs-objects has one.
+- [ ] 21.12. Tag gate K1 · No picture tag before the real files adapter is in or StatByRef gets a second outcome
+- [ ] 21.12. The FileRef carries a SHA-256 but the files backend hashes with blake3 · Not resolved in PI-1d; the service takes file.sha256 as 64 hex digits as the contract says; resolve before the real files adapter.
+- [ ] 21.12. The position cursor of list becomes a key cursor as soon as delete exists · A delete between two pages would shift the positions.
+- [ ] 21.12. Width and height of an image are read once at attach time, never typed by a caller · They stay optional in ImageRecord until a format reading exists, because they are not storage facts.
+- [ ] 21.12. Windows data-folder convention unknown · How the starter names a module's data folder on Windows is not read yet (decision needed)
