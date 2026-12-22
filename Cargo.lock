@@ -909,6 +909,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-picture"
+version = "0.0.2"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
 name = "fs-picture-module"
 version = "0.0.2"
 dependencies = [

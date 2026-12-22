@@ -2,6 +2,14 @@
 
 Version = tag.
 
+## Unreleased (0.1.0, minor = breaking)
+
+Working version, only lightly tested, may change.
+
+- Changed (behaviour): the module becomes a SHEET on the object layer, beside the old Rust crates (deleted in P-S3). `sheet/commands.toml` is the source, `sheet/catalog/commands.json` is generated from it, the crate `fs-picture` carries it. The kind `Picture` extends `ImageObject`; there is no separate image record, and the bytes are the `content` of the host. The capture claim is not in this slice: it comes with MB-3, stamped by the host.
+- Deprecated: `picture.create` and `picture.update` stay as aliases of the host words (`old_keys`); `picture.list`, `picture.get`, `image.attach` and `image.remove` stay in the old service for one release and go with P-S3. Sample works are data (`picture.sample`), never seeded.
+- Honest limits: the sheet has not run through the host yet; no EXIF/XMP stripping yet (a tag gate); `ai_access` has no sheet key yet.
+
 ## Unreleased
 
 ## 0.0.2 - 16.12.2026

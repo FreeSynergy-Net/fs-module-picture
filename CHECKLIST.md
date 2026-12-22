@@ -65,3 +65,14 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] 21.12. The position cursor of list becomes a key cursor as soon as delete exists · A delete between two pages would shift the positions.
 - [ ] 21.12. Width and height of an image are read once at attach time, never typed by a caller · They stay optional in ImageRecord until a format reading exists, because they are not storage facts.
 - [ ] 21.12. Windows data-folder convention unknown · How the starter names a module's data folder on Windows is not read yet (decision needed)
+- [ ] 22.12. Sample works reach a person only as a read-only sample set `picture.sample` (a fixed source of the forms registry, shown beside the store) or by the person's own workflow "add the samples"; never by a start (advisor M1). The set itself is data in `crates/fs-picture-module/data/samples.toml`.
+- [ ] 22.12. `SampleSource` exists in fs-module-picture and in fs-module-drawing: move it once to fs-kernel-types (define once, §7a.8) and use it in both.
+- [ ] 22.12. TAG GATE K1 (advisor): before the next picture tag, `SampleSource` becomes one `CheckedName` in fs-kernel-types (additive), used by drawing and picture; delete both copies.
+- [x] 2026-12-22 P-S1 (advisor YES 22.12.): the sheet `sheet/commands.toml` (kind Picture extends ImageObject, old_keys aliases for create and update), generated `sheet/catalog/commands.json`, carrier crate `fs-picture`, texts `en`
+- [ ] P-S2: run the sheet through the host (fs-kernel-object-host 0.2.0): ImageObject resolves as the parent, the word set, `sees` on every read path, foreign = unknown-object, delete refused for a bot, blocked on the host and C5 step 5 (create with blob)
+- [ ] P-S3: after one release with the deprecations, delete the old crates (picture-module, store, service), move `sheet/` to the repo root, `picture.list/get` and `image.attach/remove` go; move `data/samples.toml` into the sheet side as the read-only set `picture.sample`
+- [ ] TAG GATE (advisor 22.12.): before the first tag of the sheet line, metadata (EXIF/XMP, above all GPS) is stripped, or the person is asked, before a picture leaves the store (export, share, publication); a photo's location is personal data
+- [ ] `ai_access` (default no): needs a sheet key; not enforced yet
+- [ ] German texts for the sheet (`sheet/texts/de.mf2`): translation by a helper
+- [ ] Cards at fs-kernel-types (owner C2): a typed licence reference for every work; `creator` on CreativeWork
+- [ ] MB-3 capture claim on the picture (advisor 22.12.): the owned part `PictureCapture` (program as a name object, startedBy, startedAt) is written only from the STAMP (door initiator, host clock), never from a caller's params: either a host stamp key (card at fs-kernel-object-host: a field the host fills from the stamp and refuses as a param) or a small native `picture.capture`; comes with the capture workflow

@@ -1,0 +1,37 @@
+# Source of the Picture module's catalog (`fs-blueprint commands sheet`): the kind Picture as DATA on the object layer (advisor 22.12., CUT-object-layer D5 shape, as the sound module).
+# Picture extends ImageObject (schema.org ImageObject; the media kit of fs-kernel-types): a picture IS an image object with `content`, so there is no
+# separate image record and no attach word: the bytes are the `content` of the host (create with a blob), never a field of this module.
+# Name, description, licence, language, content, size and upload date come from the released parents (CreativeWork, MediaObject, ImageObject); this sheet
+# declares only the difference: creator and labels. The capture claim (who started it, when) comes with MB-3: its facts must be STAMPED by the host (door initiator, host clock), never taken from a caller's params.
+# STRANGLER (7a.13): this sheet lives in `sheet/` beside the old Rust crates and moves to the repo root when the old crates are deleted (P-S3).
+# NOT in this module: Photograph and Painting (later kinds of Picture), galleries, editing, capture code (capture is a workflow: capture.take, then the host's create).
+module = "picture"
+contract = "picture"
+contract_version = "0.2.0"
+scope = "own-contract"
+form_source_level = 2
+provides = ["pictures"]
+commands = []
+requires = [{ "module" = "person", "required" = true, "at_least" = "0.6.3" }]
+
+[[kinds]]
+kind = "pictures"
+object = "Picture"
+names = "name"
+label = "picture.picture"
+extends = ["ImageObject"]
+sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }, { "set" = "records.versions", "version" = 1 }]
+# the RELEASED words (0.0.1/0.0.2) stay as deprecation aliases of the host words for one release (7a.13); `image.attach` and `image.remove` have no host word
+# (the bytes are the content of the host): they stay deprecated in the old service for one release, then the old crates go (P-S3).
+old_keys = [
+  { word = "create", key = "picture.create" },
+  { word = "update", key = "picture.update" },
+]
+# delete of a picture is the person's act and needs the revision the person saw (tighten-only)
+words = [
+  { word = "delete", human_only = true, expect = "required", ask = "picture.ask.delete" },
+]
+field = [
+  { name = "creator", basic = "reference", target = "Actor", label = "picture.creator" },
+  { name = "labels", basic = "text", multiple = true, label = "picture.labels" },
+]

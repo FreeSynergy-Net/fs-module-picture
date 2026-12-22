@@ -1,0 +1,5 @@
+# Words of the picture module (Unicode MessageFormat 2). One entry per label of the Picture kind sheet (commands.toml). German file: card (Haiku translation).
+picture.ask.delete = Delete this picture? It goes to the trash.
+picture.creator = Creator
+picture.labels = Labels
+picture.picture = Picture
