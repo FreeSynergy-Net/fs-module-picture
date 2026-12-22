@@ -1,0 +1,15 @@
+[package]
+name = "fs-picture"
+description = "The Picture module of FreeSynergy as a sheet: the catalog of the Picture kind (extends ImageObject) that the object host serves; the old Rust crates beside it are deleted in P-S3"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+
+[dev-dependencies]
+serde_json = "1"
