@@ -1,0 +1,26 @@
+# The fixed source id of this set: the programs point to it, they ship no copy of their own.
+source = "picture.sample"
+
+# Sample works (import data, TOML). Works only: the image bytes come through the host (`content`), never from this file.
+# The kind is a kind name of the module (Photograph, Painting); the license is an SPDX expression.
+# Licence of the samples: written for FreeSynergy, CC0 1.0 (public domain dedication).
+
+[[picture]]
+kind = "Photograph"
+name = "Harbour at dawn"
+license = "CC0-1.0"
+
+[[picture]]
+kind = "Photograph"
+name = "Mountain lake in autumn"
+license = "CC0-1.0"
+
+[[picture]]
+kind = "Painting"
+name = "Sunflowers, oil study"
+license = "CC0-1.0"
+
+[[picture]]
+kind = "Painting"
+name = "Blue door, watercolour"
+license = "CC-BY-4.0"
