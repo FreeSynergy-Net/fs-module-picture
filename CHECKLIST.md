@@ -5,7 +5,7 @@ What is left to complete this repo (English; public, no internal notes). The mod
 Standards behind it: schema.org `ImageObject` (the parent of the kind `Picture`); stored by the object host.
 
 - [ ] Run the sheet through the object host (host 0.2.0 with create-with-blob): `ImageObject` resolves as the parent, the word set, `sees` on every read path, a foreign picture reads as unknown-object, delete is refused for a bot.
-- [ ] Forms: `catalog/forms.json` still names the old fields (`kind`, `license`, `image`); rewrite it as descriptions of the new kind (the fields of the parents plus `creator` and `labels`), or drop it when the host derives forms from the sheet.
+- [ ] Pins: `check.yml` and `windows.yml` pin the tool at 75d96558; move them to the current tool pin (as `fs-module-weather`), and add a `SECURITY.md` like its.
 - [ ] German texts: `texts/de.mf2` is missing (the keys of `texts/en.mf2` must be the same); a helper translates.
 - [ ] Tag gate: strip or ask before EXIF and XMP metadata (above all GPS) leave the store (export, share, publication); a photo's location is personal data.
 - [ ] `ai_access` (default no) needs a sheet key; not enforced yet.

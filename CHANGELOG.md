@@ -7,8 +7,9 @@ Version = tag.
 Working version, only lightly tested, may change.
 
 - Changed (breaking, conversion): the module is a SHEET only. `commands.toml` (the sheet, at the repo root) declares the kind `Picture` (extends `ImageObject`; fields `creator`, `labels`; the word `delete` is the person's act with a revision). All Rust is gone: the crates `fs-picture-module`, `fs-picture-store`, `fs-picture-service` and `fs-picture` are deleted, with no compatibility layer; `picture.create`, `picture.update`, `picture.list`, `picture.get`, `image.attach` and `image.remove` no longer exist (the host words replace them; the bytes are the `content` of the host).
+- Removed: `catalog/forms.json` (it named fields the sheet does not declare; the forms come from the sheet, form_source_level 2) and the `semver.yml` check of the deleted crate. The release workflow is the sheet release of kind module with no binaries (as `fs-module-weather`); `.fs/release.toml` asks for the check and windows runs.
 - Added: `samples.toml`, four sample works as data (source `picture.sample`, CC0), never seeded into a person's store.
-- Honest limits: the sheet has not run through the host yet; the old forms (`catalog/forms.json`) still name the old fields; the German texts are missing; no EXIF/XMP stripping yet (a tag gate); `ai_access` has no sheet key yet.
+- Honest limits: the sheet has not run through the host yet; the German texts are missing; no EXIF/XMP stripping yet (a tag gate); `ai_access` has no sheet key yet.
 
 ## 0.0.2 - 16.12.2026
 

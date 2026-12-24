@@ -1,25 +1,25 @@
-# Release of the module `picture` on a version tag (fs-release caller, pinned): ONE arch RPM `fs-module-picture` (kind module).
+# Copy to <library repo>/.github/workflows/release.yml (pure library: no binaries, no packages, no signature).
+# Every tag vX.Y.Z creates a GitHub Pre-release whose notes are the section `## X.Y.Z` (or `## <name> X.Y.Z`) of CHANGELOG.md.
+# The run fails (before anything is created) unless tag = Cargo workspace version = non-empty CHANGELOG section.
+# Pin to a full commit SHA of a reviewed state of fs-release (NOT @main); the SHA must contain library mode (bundle 0.0.8 or later).
 name: release
 on:
-  push: { tags: ["v*"] }
+  push:
+    tags: ["v*"]
+
 permissions:
-  actions: read
-  contents: write
-  id-token: write
-  attestations: write
-  packages: write
+  contents: read
+
 jobs:
   release:
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@cd628b65b6795c103480b3f87779d9fc53755f20
+    # the called workflow can only have the rights its caller grants; library mode needs contents: write for the release, actions: read for the check run of the tag
+    permissions:
+      actions: read
+      contents: write
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@f99a18f2cb76db63a0200550325eec78e5c50c63
     with:
-      kind: module
-      # `name` is the HOST module name (RPM = fs-module-picture), not the repo name; `binaries` is exactly the one service (the crate is publish = false: the package is built from the source tree, not from the registry).
-      name: picture
-      binaries: fs-picture-service
-      cargo-package: fs-picture-service
-      # Windows is always on (CLAUDE.md section 4): the smoke test starts the binary there.
-      macos: false
-      windows-targets: "x86_64"
-    secrets:
-      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-      GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+      kind: module                  # library mode must be asked for; an empty `binaries` without it is an error (no silent release without packages)
+      # binaries stays EMPTY
+      name: picture          # release title "<name> <tag>" (default - repository name)
+      # working-directory: "."
+      # dry-run: false
