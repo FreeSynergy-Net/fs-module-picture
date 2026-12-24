@@ -1,79 +1,16 @@
 # Checklist: fs-module-picture
 
-Standards behind it: schema.org `Photograph`, `Painting` (extending `CreativeWork`) and `ImageObject`; stored as ActivityStreams 2.
+What is left to complete this repo (English; public, no internal notes). The module is a sheet: nothing here is Rust.
 
-- [ ] PI-1a: the interface commit (traits and types, `todo!()` bodies) is reviewed by an Opus trait review before any body is written.
-- [x] PI-1b (15.12.2026, branch unreviewed/pi1b-bodies): bodies, texts and the kit (hostile rows: wrong media type, size and pixel units, a work without an image, two owners with the same bytes are two objects, a license that refuses `Distribute` is recorded here, never enforced).
-- [x] PI-1c (15.12.2026, branch unreviewed/pi1c-store): the store on fs-objects 0.3 and the catalog (picture.create/get/list/update, image.attach/remove; no delete in slice 1). Full review before a tag (own pictures only, NotFound alike for foreign, no existence oracle, codes only in refusals, no file name or path in an error).
-- [x] PI-1d (15.12.2026, branch unreviewed/pi1d-service): the service on the module kit (crate `fs-picture-service`: owner only behind the door, picture.list/get/create/update and image.attach/remove, forms rows and single-record, privacy scenarios). The files seam is `FilesNotConnected` (every attach answers unknown-record) until the real adapter exists (card below). Full review before a tag.
-- [ ] Release caller (`.github/workflows/release.yml`, Windows build and smoke test), `metainfo.xml`, `catalog/settings.toml`: the module package (0.0.2 card; written 2026-12-16 on branch `unreviewed/release-caller-002`, tick when landed and the first release run is green)
-- [ ] The private seam `StatByRef` (one method, `stat_by_ref(&FileRef)`) is a temporary mirror of an additive method of `fs-kernel-storage`; delete it and use the storage contract when the method lands (card at fs-kernel-interfaces: `stat_by_ref` with NotFound alike for foreign and missing, and a publishable storage crate; today it is a git dependency only).
-- [ ] Width and height of an image stay optional in `ImageRecord` until a format reading exists (they are not storage facts); then they are read once at attach time, never typed by a caller.
-- [ ] Privacy at galleries and export: strip or ask before EXIF and XMP metadata (location, device, time) leave the person's own store; there is no stripping in our repos yet.
-- [ ] License: `fs-kernel-license` parses and decides at share time (`may(Distribute)`); this module only keeps the license name, a missing one is recorded as `NoLicenseGiven`, never a default open license.
-- [ ] The module `files` lacks two commands: store bytes and return a reference, and the facts of a stored file (cards are filed at fs-module-files).
-- [ ] The `FileRef` carries a SHA-256, the files backend hashes with blake3: resolve before PI-1d (the store takes the reference as the seam gives it); not resolved in PI-1d, the service takes `file.sha256` as 64 hex digits as the contract says.
-- [ ] Floor: `fs-kernel-types` 0.1.13 (the media kits and `Depiction` first exist there).
-- [ ] `Import` as an object trait (a strategy per source, first a stored object, later capture): not needed in slice 1 (`attach_image` is the one way in); decide when the capture module writes pictures.
-- [x] Remove the `[patch]` block and take registry versions before any tag (2026-12-15; service pins fs-rpc, fs-kernel-rights, fs-kernel-service-shell 0.7.0, rust-version 1.95).
-- [ ] The catalog `requires` the module `files` at 0.7.0 (a guess until the files module names its version); check when it is tagged.
-- [ ] A store query by owner (the object model has none): the store reads the context `picture` and filters by owner; replace with an owner query when `fs-objects` has one.
+Standards behind it: schema.org `ImageObject` (the parent of the kind `Picture`); stored by the object host.
 
-Prepared with the help of an AI assistant (Claude).
-- [ ] The real files seam: `fs-kernel-storage` has `stat(&EntryId)` only and a `FileRef` is content addressed, so no adapter over released `StorageProvider` can answer `stat_by_ref` today. Until the method lands, `fs-picture-service` serves `FilesNotConnected` (inside `FilesWithin`) and `image.attach` answers `unavailable`. When the adapter is built, add a store-kit row for N1 and wire it in `build`.
-- [ ] N1 (advisor): the `StatByRef` seam has only `NotFound`, so a failure of the files backend reads as an unknown object; the real storage port must map a backend failure to `NotYet` (the service then says `unavailable`). Add a kit row when the adapter is done.
-- [ ] N2 (advisor): one bad own record fails the whole page of `list`; skip it and mark it (a damaged record must not hide the others).
-- [ ] N3 (advisor): `fs-objects` needs an owner query; `list` reads all works of the context and filters by owner.
-- [ ] N4 (advisor): the position cursor of `list` must become a key cursor as soon as delete exists (a delete between two pages shifts the positions).
-- [ ] Service: `limits` (page size) ships as a default in code; it moves to a settings profile when the settings module is usable. No change feed and no taking back yet (comes with the trash over the activity log).
-- [x] TAG GATE K1 (advisor, PI-1d; 2026-12-15, branch unreviewed/k1-unavailable): no picture tag before either the real files adapter is in, or `StatByRef` gets a second outcome `Unavailable`, so the null object answers `unavailable` and not "your file is not there" (this also fixes N1). The license and storage crates are pinned from the registry (0.7.1).
-- [ ] Owner (advisor, interfaces 0.7.1 review): with the real files adapter, a picture's `ImageRecord` and owner are NEVER taken from `StorageFacts.owner` (the owner of the entry found, possibly someone else's shared copy of the same bytes). The owner always comes from the caller's context at the door; `stat_by_ref` only proves the file is there and visible, and gives size and media type. Kit row: attaching a file seen through someone else's share gives a record owned by the caller.
-- [ ] Kind names (advisor, PI-1d): the re-spelling in `kind_of` belongs in the case-free registry, and it breaks for a two-word kind.
-- [ ] `page.may` offers create without asking the rules (fine while only the owner gets through); ask the rules once seats come.
-- [ ] FULL review and mutation tests of fs-module-picture (owner-only rights, no existence oracle, files seam, EXIF privacy) before V1.
-- [ ] 21.12. Catalog requires the module files at 0.7.0 (a guess until the files module names its version) · Check when it is tagged.
-- [ ] 21.12. Consumer does not draw bytes before the last read came back without a checksum mismatch · Say it in the picture work package
-- [ ] 21.12. Delete the private seam StatByRef once the storage crate has the method stat_by_ref · It is a temporary mirror of an additive method; the card sits at fs-kernel-interfaces; today the storage crate is a git dependency only.
-- [ ] 21.12. draw_sample returns silently without a graphics card · The picture test draw_sample returns without a message when there is no graphics card; the old skipped note must come back
-- [ ] 21.12. Fix the files seam FilesNotConnected · image.attach answers unknown-record until a real files adapter exists
-- [ ] 21.12. Floor fs-kernel-types 0.1.13 for the picture module (media kits and Depiction first exist there)
-- [ ] 21.12. force_software returns one error text for both "not software" and "cannot say" · Both answers come back as Err(String); the first caller that must tell them apart (pictures in the browser, PW-3 and PW-4) needs a three-valued answer
-- [ ] 21.12. FULL review and mutation tests of the module before V1 (owner-only rights, no existence oracle, files seam, EXIF privacy)
-- [ ] 21.12. Host draws JPEG XL directly · Card: then PNG delivery is only an export
-- [ ] 21.12. Kind names: the re-spelling in kind_of belongs in the case-free registry, and it breaks for a two-word kind
-- [ ] 21.12. License check at share time: fs-kernel-license decides with may(Distribute); the module keeps only the license name and records a missing one as NoLicenseGiven · Never a default open license.
-- [ ] 21.12. Map a failure of the files backend to NotYet, not to NotFound · The StatByRef seam has only NotFound, so a backend failure reads as an unknown object; the adapter must give the service unavailable; add a kit row when the adapter is done. (started)
-- [ ] 21.12. Module picture is missing · the rough 3D build works only without texture until it exists
-- [ ] 21.12. One bad own record must not fail the whole list page · Skip it and mark it, so a damaged record does not hide the others.
-- [ ] 21.12. page.may offers create without asking the rules · Fine while only the owner gets through; ask the rules once seats come.
-- [ ] 21.12. Photo and RAW colour management · Colour management through the moxcms crate; RAW decoding is open: the candidate rawler is LGPL (licence not used for now) and a licence-clean decoder is still searched (decision needed)
-- [ ] 21.12. Photograph and Painting kinds · Work kinds that reuse the shared creative-work fields; media come through the depiction variant; no kit or standard entry for them exists yet
-- [ ] 21.12. Picture bodies · the picture bodies with the license key types (instead of an own licence name) and the spelling of the license object follow after the maps
-- [ ] 21.12. Picture files card · hash of the file (SHA-256) stays the reference; the files program records the hash at store time (started)
-- [ ] 21.12. Picture kinds mapped to standard names · pictures as photographs or paintings, sound as music recordings or podcast episodes, live streams as broadcast events; one mapping in the format module
-- [ ] 21.12. Picture module body not built · The repo exists but its body is not built; sound, paint and galleries wait for it
-- [ ] 21.12. Picture module with JPEG XL · a picture module is needed later; captures are PNG for now
-- [ ] 21.12. Picture pin to the rpc release · the picture crates still pin rpc by git revision
-- [ ] 21.12. Picture view must not decode images itself; decoding is a format package behind one format trait (raster read kind) · Pixel limit against decompression bombs as data with a floor (decision needed)
-- [ ] 21.12. Pictures stored as PNG for now · JPEG XL encoder gives files 18 to 70 percent bigger, so pictures are stored as PNG for now; JPEG XL stays selectable in a settings profile; PI-1 also measures oxipng; switch back when an encoder is really smaller
-- [ ] 21.12. Privacy of EXIF and XMP metadata · Strip or ask before location, device and time metadata leave the person's store; no stripping exists yet
-- [ ] 21.12. Release the module (tag 0.0.1) · Version 0.0.1 in changelog, working version; no tag yet
-- [ ] 21.12. Service page size limit moves from code default into a settings profile · No change feed or taking back yet; they come with the trash over the activity log.
-- [ ] 21.12. Store query by owner: the object model has none, so list reads all pictures and filters by owner · Replace it with an owner query when fs-objects has one.
-- [ ] 21.12. Tag gate K1 · No picture tag before the real files adapter is in or StatByRef gets a second outcome
-- [ ] 21.12. The FileRef carries a SHA-256 but the files backend hashes with blake3 · Not resolved in PI-1d; the service takes file.sha256 as 64 hex digits as the contract says; resolve before the real files adapter.
-- [ ] 21.12. The position cursor of list becomes a key cursor as soon as delete exists · A delete between two pages would shift the positions.
-- [ ] 21.12. Width and height of an image are read once at attach time, never typed by a caller · They stay optional in ImageRecord until a format reading exists, because they are not storage facts.
-- [ ] 21.12. Windows data-folder convention unknown · How the starter names a module's data folder on Windows is not read yet (decision needed)
-- [ ] 22.12. Sample works reach a person only as a read-only sample set `picture.sample` (a fixed source of the forms registry, shown beside the store) or by the person's own workflow "add the samples"; never by a start (advisor M1). The set itself is data in `crates/fs-picture-module/data/samples.toml`.
-- [ ] 22.12. `SampleSource` exists in fs-module-picture and in fs-module-drawing: move it once to fs-kernel-types (define once, §7a.8) and use it in both.
-- [ ] 22.12. TAG GATE K1 (advisor): before the next picture tag, `SampleSource` becomes one `CheckedName` in fs-kernel-types (additive), used by drawing and picture; delete both copies.
-- [x] 2026-12-22 P-S1 (advisor YES 22.12.): the sheet `sheet/commands.toml` (kind Picture extends ImageObject, old_keys aliases for create and update), generated `sheet/catalog/commands.json`, carrier crate `fs-picture`, texts `en`
-- [ ] P-S2: run the sheet through the host (fs-kernel-object-host 0.2.0): ImageObject resolves as the parent, the word set, `sees` on every read path, foreign = unknown-object, delete refused for a bot, blocked on the host and C5 step 5 (create with blob)
-- [ ] P-S3: after one release with the deprecations, delete the old crates (picture-module, store, service), move `sheet/` to the repo root, `picture.list/get` and `image.attach/remove` go; move `data/samples.toml` into the sheet side as the read-only set `picture.sample`
-- [ ] TAG GATE (advisor 22.12.): before the first tag of the sheet line, metadata (EXIF/XMP, above all GPS) is stripped, or the person is asked, before a picture leaves the store (export, share, publication); a photo's location is personal data
-- [ ] `ai_access` (default no): needs a sheet key; not enforced yet
-- [ ] German texts for the sheet (`sheet/texts/de.mf2`): translation by a helper
-- [ ] Cards at fs-kernel-types (owner C2): a typed licence reference for every work; `creator` on CreativeWork
-- [ ] MB-3 capture claim on the picture (advisor 22.12.): the owned part `PictureCapture` (program as a name object, startedBy, startedAt) is written only from the STAMP (door initiator, host clock), never from a caller's params: either a host stamp key (card at fs-kernel-object-host: a field the host fills from the stamp and refuses as a param) or a small native `picture.capture`; comes with the capture workflow
-- [ ] 23.12. Sample works -> shelf at the conversion (advisors 4+1, K1 retired): the four sample works stay as DATA (local branch `c15/picture-samples-data`: `samples.toml` at the package root beside `metainfo.xml` (data only, the shape of fs-module-weather's `samples.toml`), source id `picture.sample`, CC0, no images); at the picture conversion they move into the module's sample data or the host's shared shelf (like movie T3). Not landed: the loader, the local `SampleSource` copy and the old-core seeder code are dropped (frozen core, no pin round, no repin to fs-types 0.2.x).
+- [ ] Run the sheet through the object host (host 0.2.0 with create-with-blob): `ImageObject` resolves as the parent, the word set, `sees` on every read path, a foreign picture reads as unknown-object, delete is refused for a bot.
+- [ ] Forms: `catalog/forms.json` still names the old fields (`kind`, `license`, `image`); rewrite it as descriptions of the new kind (the fields of the parents plus `creator` and `labels`), or drop it when the host derives forms from the sheet.
+- [ ] German texts: `texts/de.mf2` is missing (the keys of `texts/en.mf2` must be the same); a helper translates.
+- [ ] Tag gate: strip or ask before EXIF and XMP metadata (above all GPS) leave the store (export, share, publication); a photo's location is personal data.
+- [ ] `ai_access` (default no) needs a sheet key; not enforced yet.
+- [ ] Later kinds `Photograph` and `Painting` as children of `Picture`; they come with a sheet each, not with code.
+- [ ] The capture claim (who started it, when) comes with MB-3: its facts are stamped by the host (door initiator, host clock), never taken from a caller's params.
+- [ ] Samples: `samples.toml` moves to the host's shared shelf if the host offers one (like the movie samples); the four works stay data, CC0, no images.
+- [ ] Release caller: the workflow builds a package without a service binary now; check `release.yml` for the sheet-only module (as `fs-module-weather`), and write the release row.
+- [ ] `metainfo.xml` names the host package as a requirement once the host package is published (as `fs-module-weather` plans).

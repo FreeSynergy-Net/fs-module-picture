@@ -3,12 +3,12 @@
   <id>net.freesynergy.modules.Picture</id>
   <extends>net.freesynergy.Starter</extends>
   <name>Picture</name>
-  <summary>FreeSynergy module picture: the photographs and paintings of one person (list, open, create and change works, attach and take away their image) as a service</summary>
+  <summary>FreeSynergy module picture: the pictures of one person as records of the object host (sheet only, no code)</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
   <url type="homepage">https://github.com/FreeSynergy-Net/fs-module-picture</url>
   <custom>
-    <value key="fs:provides">picture@0.1.0</value>
+    <value key="fs:provides">picture@0.2.0</value>
   </custom>
   <releases>
     <release version="0.0.2"/>

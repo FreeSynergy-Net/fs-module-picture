@@ -1,46 +1,5 @@
-# Words of the picture module (Unicode MessageFormat 2). One entry per kind, license statement and refusal of the crate.
-# Source of truth; `fs-release pack-texts` packs it. de.mf2 must have exactly the same keys (a test checks it).
-picture = Picture
-picture.photograph = Photograph
-picture.painting = Painting
-picture.license.none = No license given
-picture-error-not-an-image = The file is not an image.
-picture-error-unknown-object = There is no such picture or file.
-picture-error-stale-revision = The picture was changed meanwhile. Open it again.
-picture-error-bad-record = The stored picture is missing a field or has a wrong one.
-picture-error-too-many-images = The picture holds as many images as it may.
-picture-error-duplicate-image = The picture has an image already.
-picture-error-files-unreachable = The files cannot be reached right now, so nothing is known about this file yet. Try again later.
-
-# The commands, their parameters and the columns (catalog/commands.json, catalog/forms.json).
-picture.cmd.list = List pictures
-picture.cmd.get = Open picture
-picture.cmd.create = New picture
-picture.cmd.update = Change picture
-image.cmd.attach = Attach image
-image.cmd.remove = Remove image
-picture.name = Title
-picture.kind = Kind
-picture.license = License
-picture.updated = Changed
-picture.image = Image
-picture.group.basic = Picture
-picture.param.id = Picture
-picture.param.cursor = Next page
-picture.param.limit = How many
-picture.hint.id = The id of the picture
-picture.hint.cursor = The cursor the page before gave
-picture.hint.limit = At most this many pictures on the page
-picture.hint.name = What the picture is called
-picture.hint.kind = The kind of work: photograph or painting
-picture.hint.license = An SPDX expression such as CC-BY-4.0; leave it out when none is given
-image.name = Name of the image
-image.file-iri = File
-image.file-sha256 = Checksum
-image.file-media-type = Media type of the file
-image.group.basic = Image
-image.group.file = Stored file
-image.hint.name = The name of the image record, such as picture.sunset-2026
-image.hint.file-iri = Where the stored file is
-image.hint.file-sha256 = The SHA-256 checksum of the stored file
-image.hint.file-media-type = The media type the storage reported for the file
+# Words of the picture module (Unicode MessageFormat 2). One entry per label of the Picture kind sheet (commands.toml). German file: card (Haiku translation).
+picture.ask.delete = Delete this picture? It goes to the trash.
+picture.creator = Creator
+picture.labels = Labels
+picture.picture = Picture

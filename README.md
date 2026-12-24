@@ -1,10 +1,8 @@
 # fs-module-picture
 
-The module `picture`: what a person made or keeps as a still picture. It holds the works (`Photograph`, `Painting`) and their image records (`ImageObject`, tied to the work by a `Depiction` of the medium `picture-2d`). A work holds only the NAME of its image record, never bytes or a path. It does not hold the bytes (storage), editing steps, capture, galleries or license maths.
+The module `picture`: what a person made or keeps as a still picture. It is a SHEET and nothing else (no Rust, no logic): `commands.toml` declares the kind `Picture`, which extends `ImageObject` of the object host, so a picture IS an image object with `content`. The bytes are the `content` of the host, never a field of this module. Sample works are data (`samples.toml`, source `picture.sample`) and are never seeded into a person's store. The words of the module are in `texts/`.
 
-**State: slice PI-1a.** One crate, `fs-picture-module`: the names, the traits and the types, with `todo!()` bodies, for the trait review before any body is written. Nothing is released.
-
-The `[patch]` block in the root `Cargo.toml` is development only (the 0.7.0 interfaces line is not in the registry yet) and goes before any release.
+It does not hold bytes (the host stores them), editing steps, capture, galleries or license maths.
 
 The open work is in [CHECKLIST.md](CHECKLIST.md).
 

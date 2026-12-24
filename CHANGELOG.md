@@ -6,11 +6,9 @@ Version = tag.
 
 Working version, only lightly tested, may change.
 
-- Changed (behaviour): the module becomes a SHEET on the object layer, beside the old Rust crates (deleted in P-S3). `sheet/commands.toml` is the source, `sheet/catalog/commands.json` is generated from it, the crate `fs-picture` carries it. The kind `Picture` extends `ImageObject`; there is no separate image record, and the bytes are the `content` of the host. The capture claim is not in this slice: it comes with MB-3, stamped by the host.
-- Deprecated: `picture.create` and `picture.update` stay as aliases of the host words (`old_keys`); `picture.list`, `picture.get`, `image.attach` and `image.remove` stay in the old service for one release and go with P-S3. Sample works are data (`picture.sample`), never seeded.
-- Honest limits: the sheet has not run through the host yet; no EXIF/XMP stripping yet (a tag gate); `ai_access` has no sheet key yet.
-
-## Unreleased
+- Changed (breaking, conversion): the module is a SHEET only. `commands.toml` (the sheet, at the repo root) declares the kind `Picture` (extends `ImageObject`; fields `creator`, `labels`; the word `delete` is the person's act with a revision). All Rust is gone: the crates `fs-picture-module`, `fs-picture-store`, `fs-picture-service` and `fs-picture` are deleted, with no compatibility layer; `picture.create`, `picture.update`, `picture.list`, `picture.get`, `image.attach` and `image.remove` no longer exist (the host words replace them; the bytes are the `content` of the host).
+- Added: `samples.toml`, four sample works as data (source `picture.sample`, CC0), never seeded into a person's store.
+- Honest limits: the sheet has not run through the host yet; the old forms (`catalog/forms.json`) still name the old fields; the German texts are missing; no EXIF/XMP stripping yet (a tag gate); `ai_access` has no sheet key yet.
 
 ## 0.0.2 - 16.12.2026
 
